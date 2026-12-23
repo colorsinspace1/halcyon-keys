@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "sdk": "1.6",
+  "sdk": "^2.0",
   "kind": "synth",
   "description": "Halcyon Keys: Halcyon's soft tones played in a scale. The white keys are the scale, so no key is ever out of it.",
   "presets": "presets",

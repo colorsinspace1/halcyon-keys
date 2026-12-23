@@ -1,5 +1,5 @@
 #pragma once
-#include <opxy/page_header.hpp>
+#include <opxy/ui/PageHeader.hpp>
 
 namespace hkeys {
 // Fog lake. Node layout (panel.svg.fragment; scene nodes authored around the origin):
