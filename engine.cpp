@@ -1,6 +1,6 @@
 #include "core.h"
 #include "halcyon_engine.h"
-#include <opxy/q31.hpp>
+#include <opxy/math/Q31.hpp>
 
 // Halcyon Keys: Halcyon, played in a scale. The white keys are the scale: from
 // middle C, each white key is the next note of the chosen Scale from the chosen

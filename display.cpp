@@ -81,36 +81,36 @@ inline void display_reset(DisplayState& state) {
     for (u32 i = 0; i < ripple_count; ++i) state.ripples[i].age = -1;
 }
 
-inline void display(DisplayState& state, const opxy::draw::Input& input, Frame& frame) {
+inline void display(DisplayState& state, const opxy::SynthScreenInput& input, Frame& frame) {
     using namespace opxy::draw;
-    const bool fresh = !state.drawn || state.notes.track != input.track;
+    const bool fresh = !state.drawn || state.notes.track != input.track().firmwareIndex();
     state.notes.update(input);
-    const bool still = input.reduced_motion != 0;
-    const bool held = input.held_notes != 0 && input.held_notes <= 128;
-    const i32 ms = clamp(input.elapsed, 0, 102) * 1000 >> 10;
+    const bool still = input.reducedMotion() != 0;
+    const bool held = input.heldNotes().valueOr(opxy::draw::notes_unavailable) != 0 && input.heldNotes().valueOr(opxy::draw::notes_unavailable) <= 128;
+    const i32 ms = clamp(input.elapsed(), 0, 102) * 1000 >> 10;
     // Halcyon Keys' slots: Root, Scale, Warmth, Swell, Drift, Air, Chord, Age;
     // Hiss and Ensemble are fixed (engine.cpp).
-    const i32 warmth = input.slots[2] < 0 ? 0 : input.slots[2] >> 21;   // Q10
-    const i32 swell = input.slots[3] < 0 ? 0 : input.slots[3] >> 21;
-    const i32 drift = input.slots[4] < 0 ? 0 : input.slots[4] >> 21;
-    const i32 air = input.slots[5] < 0 ? 0 : input.slots[5] >> 21;
+    const i32 warmth = input.slots()[2] < 0 ? 0 : input.slots()[2] >> 21;   // Q10
+    const i32 swell = input.slots()[3] < 0 ? 0 : input.slots()[3] >> 21;
+    const i32 drift = input.slots()[4] < 0 ? 0 : input.slots()[4] >> 21;
+    const i32 air = input.slots()[5] < 0 ? 0 : input.slots()[5] >> 21;
     const i32 hiss = 102;
     const i32 chord = 0;                                             // Halcyon's Chord is fixed off
     const i32 ensemble = 256;
-    const i32 age = input.slots[7] < 0 ? 0 : input.slots[7] >> 21;
+    const i32 age = input.slots()[7] < 0 ? 0 : input.slots()[7] >> 21;
 
     // The two-page header: the key, then the sound's amounts, 0 to 100.
     const char* const titles[8] = {"Root", "Scale", "Warmth", "Swell", "Drift", "Air", "Progress", "Age"};
     const char* const roots[12] = {"C", "Db", "D", "Eb", "E", "F", "Gb", "G", "Ab", "A", "Bb", "B"};
     const char* const scales[8] = {"min", "dor", "harm", "phry", "lyd", "maj", "Mpen", "mpen"};
     char values[8][header_capacity];
-    for (u32 i = 0; i < 8; ++i) header_amount(values[i], header_capacity, input.slots[i]);
-    const u32 root = input.slots[0] <= 0 ? 0u : ((static_cast<u32>(input.slots[0]) >> 16) * 12u) >> 15;
-    const u32 scale = input.slots[1] <= 0 ? 0u : ((static_cast<u32>(input.slots[1]) >> 16) * 8u) >> 15;
+    for (u32 i = 0; i < 8; ++i) header_amount(values[i], header_capacity, input.slots()[i]);
+    const u32 root = input.slots()[0] <= 0 ? 0u : ((static_cast<u32>(input.slots()[0]) >> 16) * 12u) >> 15;
+    const u32 scale = input.slots()[1] <= 0 ? 0u : ((static_cast<u32>(input.slots()[1]) >> 16) * 8u) >> 15;
     copy(values[0], header_capacity, roots[root > 11 ? 11 : root]);
     copy(values[1], header_capacity, scales[scale > 7 ? 7 : scale]);
     // Progress: off, or how many seconds each chord lasts ("12s"), as engine.cpp.
-    const u32 walk = input.slots[6] <= 0 ? 0u : static_cast<u32>(input.slots[6]) >> 16;
+    const u32 walk = input.slots()[6] <= 0 ? 0u : static_cast<u32>(input.slots()[6]) >> 16;
     if (walk < 1638u) copy(values[6], header_capacity, "off");
     else {
         const u32 seconds = 30u - (walk - 1638u) * 26u / (32767u - 1638u);
@@ -122,8 +122,8 @@ inline void display(DisplayState& state, const opxy::draw::Input& input, Frame& 
     page_header(state.header, input, frame, titles, values, node_header);
 
     // New notes drop ripples (at most two a frame; a chord is one gesture).
-    u32 fallen = input.note_serial - state.serial;
-    state.serial = input.note_serial;
+    u32 fallen = input.noteSerial() - state.serial;
+    state.serial = input.noteSerial();
     if (fresh || still) {
         fallen = 0;
         for (u32 i = 0; i < ripple_count; ++i) state.ripples[i].age = -1;
@@ -184,7 +184,7 @@ inline void display(DisplayState& state, const opxy::draw::Input& input, Frame& 
             step += kinds[f];                                             // chord tones a step fainter, octaves two
             step += newer[i];                                             // older ripples step back
             if (step > 6u) step = 6u;
-            place(frame, node_ring + node_index, r.x * unit, r.y * unit, scale, ring_shades[step], stroke);
+            place(frame, node_ring + node_index, r.x * unit, r.y * unit, scale, ring_shades[step], opxy::draw::Paint::stroke);
         }
         if (!alive) r.age = -1;
         rippling = rippling || alive;
@@ -198,19 +198,19 @@ inline void display(DisplayState& state, const opxy::draw::Input& input, Frame& 
     for (u32 b = 0; b < mist_count; ++b) {
         const i32 turn = (state.motion % mist_period[b]) * 3600 / mist_period[b] + 900 * static_cast<i32>(b);
         const i32 x = mist_x[b] * unit + sway * sine(turn);
-        place(frame, node_mist + b, x, mist_y[b] * unit, unit, hiss > 512 ? 3u : 2u, fill_and_stroke);
+        place(frame, node_mist + b, x, mist_y[b] * unit, unit, hiss > 512 ? 3u : 2u, opxy::draw::Paint::fill_and_stroke);
     }
     const i32 shimmer = 3 * drift;                                      // Q10 pixels, up to 3
     for (u32 b = 0; b < reflection_count; ++b) {
         const i32 turn = (state.motion % 7000) * 3600 / 7000 + 600 * static_cast<i32>(b);
         const i32 x = sun_x * unit + (shimmer * sine(turn) >> 10);
         place(frame, node_reflection + b, x, (142 + 4 * static_cast<i32>(b)) * unit + unit / 2, unit,
-              reflection_shades[b], stroke);
+              reflection_shades[b], opxy::draw::Paint::stroke);
         // Ensemble: a second reflection beside the first, moving the other way.
         if (ensemble > 0) {
             const i32 apart = (6 + (12 * ensemble >> 10)) * unit;                // 6 to 18 px beside the first
             place(frame, node_double + b, x + apart - (shimmer * sine(turn) >> 9), (142 + 4 * static_cast<i32>(b)) * unit + unit / 2,
-                  unit, reflection_shades[b] > 3u ? reflection_shades[b] - 2u : 1u, stroke);
+                  unit, reflection_shades[b] > 3u ? reflection_shades[b] - 2u : 1u, opxy::draw::Paint::stroke);
         } else {
             hide(frame, node_double + b);
         }
@@ -219,7 +219,7 @@ inline void display(DisplayState& state, const opxy::draw::Input& input, Frame& 
     // Age: dust settles on the water, more of it as Age rises.
     const u32 specks = static_cast<u32>(age * static_cast<i32>(dust_count) >> 10);
     for (u32 d = 0; d < dust_count; ++d) {
-        if (d < specks) place(frame, node_dust + d, dust_x[d] * unit, dust_y[d] * unit + unit / 2, unit, d & 1u ? 4u : 5u, stroke);
+        if (d < specks) place(frame, node_dust + d, dust_x[d] * unit, dust_y[d] * unit + unit / 2, unit, d & 1u ? 4u : 5u, opxy::draw::Paint::stroke);
         else hide(frame, node_dust + d);
     }
 
@@ -227,9 +227,9 @@ inline void display(DisplayState& state, const opxy::draw::Input& input, Frame& 
     u32 disc = 8u + static_cast<u32>(warmth * 3 >> 10) + (state.activity > 512 ? 1u : 0u);
     if (disc > 11u) disc = 11u;
     const bool glowing = state.activity > 256;
-    place(frame, node_halo, sun_x * unit, sun_y * unit, unit, glowing ? 2u : 1u, stroke);
-    place(frame, node_halo + 1, sun_x * unit, sun_y * unit, unit, glowing ? 3u : 2u, stroke);
-    place(frame, node_disc, sun_x * unit, sun_y * unit, unit, disc, fill_and_stroke);
+    place(frame, node_halo, sun_x * unit, sun_y * unit, unit, glowing ? 2u : 1u, opxy::draw::Paint::stroke);
+    place(frame, node_halo + 1, sun_x * unit, sun_y * unit, unit, glowing ? 3u : 2u, opxy::draw::Paint::stroke);
+    place(frame, node_disc, sun_x * unit, sun_y * unit, unit, disc, opxy::draw::Paint::fill_and_stroke);
     state.drawn = 1;
 }
 }

@@ -1,5 +1,5 @@
 {
-  "schema": 1,
+  "schema": 2,
   "id": "hkeys",
   "name": "Halcyon Keys",
   "press": "page",
@@ -11,21 +11,59 @@
       "mapping": {
         "kind": "enum",
         "labels": [
-          "C",
-          "Db",
-          "D",
-          "Eb",
-          "E",
-          "F",
-          "Gb",
-          "G",
-          "Ab",
-          "A",
-          "Bb",
-          "B"
+          {
+            "id": "c",
+            "label": "C"
+          },
+          {
+            "id": "db",
+            "label": "Db"
+          },
+          {
+            "id": "d",
+            "label": "D"
+          },
+          {
+            "id": "eb",
+            "label": "Eb"
+          },
+          {
+            "id": "e",
+            "label": "E"
+          },
+          {
+            "id": "f",
+            "label": "F"
+          },
+          {
+            "id": "gb",
+            "label": "Gb"
+          },
+          {
+            "id": "g",
+            "label": "G"
+          },
+          {
+            "id": "ab",
+            "label": "Ab"
+          },
+          {
+            "id": "a",
+            "label": "A"
+          },
+          {
+            "id": "bb",
+            "label": "Bb"
+          },
+          {
+            "id": "b",
+            "label": "B"
+          }
         ]
       },
-      "display": "enum"
+      "slot": 0,
+      "unit": "none",
+      "caption": "enumLabel"
     },
     {
       "id": "scale",
@@ -34,17 +72,43 @@
       "mapping": {
         "kind": "enum",
         "labels": [
-          "minor",
-          "dorian",
-          "harm min",
-          "phrygian",
-          "lydian",
-          "major",
-          "maj pent",
-          "min pent"
+          {
+            "id": "minor",
+            "label": "minor"
+          },
+          {
+            "id": "dorian",
+            "label": "dorian"
+          },
+          {
+            "id": "harmMin",
+            "label": "harm min"
+          },
+          {
+            "id": "phrygian",
+            "label": "phrygian"
+          },
+          {
+            "id": "lydian",
+            "label": "lydian"
+          },
+          {
+            "id": "major",
+            "label": "major"
+          },
+          {
+            "id": "majPent",
+            "label": "maj pent"
+          },
+          {
+            "id": "minPent",
+            "label": "min pent"
+          }
         ]
       },
-      "display": "enum"
+      "slot": 1,
+      "unit": "none",
+      "caption": "enumLabel"
     },
     {
       "id": "warmth",
@@ -55,7 +119,9 @@
         "minimum": 0,
         "maximum": 1
       },
-      "display": "percent"
+      "slot": 2,
+      "unit": "none",
+      "caption": "stock00to99"
     },
     {
       "id": "swell",
@@ -66,7 +132,9 @@
         "minimum": 0,
         "maximum": 1
       },
-      "display": "percent"
+      "slot": 3,
+      "unit": "none",
+      "caption": "stock00to99"
     },
     {
       "id": "drift",
@@ -78,7 +146,9 @@
         "minimum": 0,
         "maximum": 1
       },
-      "display": "percent"
+      "slot": 4,
+      "unit": "none",
+      "caption": "stock00to99"
     },
     {
       "id": "air",
@@ -90,7 +160,9 @@
         "minimum": 0,
         "maximum": 1
       },
-      "display": "percent"
+      "slot": 5,
+      "unit": "none",
+      "caption": "stock00to99"
     },
     {
       "id": "progress",
@@ -102,7 +174,9 @@
         "minimum": 0,
         "maximum": 1
       },
-      "display": "percent"
+      "slot": 6,
+      "unit": "none",
+      "caption": "stock00to99"
     },
     {
       "id": "age",
@@ -114,7 +188,9 @@
         "minimum": 0,
         "maximum": 1
       },
-      "display": "percent"
+      "slot": 7,
+      "unit": "none",
+      "caption": "stock00to99"
     }
   ],
   "presets": {},
@@ -133,5 +209,72 @@
       "texts": 16,
       "palette": 12
     }
+  },
+  "savedOrder": {
+    "parameters": [
+      [
+        "root",
+        false,
+        [
+          "c",
+          "db",
+          "d",
+          "eb",
+          "e",
+          "f",
+          "gb",
+          "g",
+          "ab",
+          "a",
+          "bb",
+          "b"
+        ]
+      ],
+      [
+        "scale",
+        false,
+        [
+          "minor",
+          "dorian",
+          "harmMin",
+          "phrygian",
+          "lydian",
+          "major",
+          "majPent",
+          "minPent"
+        ]
+      ],
+      [
+        "warmth",
+        false,
+        []
+      ],
+      [
+        "swell",
+        false,
+        []
+      ],
+      [
+        "drift",
+        false,
+        []
+      ],
+      [
+        "air",
+        false,
+        []
+      ],
+      [
+        "progress",
+        false,
+        []
+      ],
+      [
+        "age",
+        false,
+        []
+      ]
+    ],
+    "shift": []
   }
 }
